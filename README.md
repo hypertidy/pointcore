@@ -28,6 +28,24 @@ g <- read_points(f, engine = "pdal",
 w <- read_points("survey.copc.laz", engine = "pdal", bbox = c(xmin, ymin, xmax, ymax))
 ```
 
+## A quick look in the browser
+
+`points_view()` hands the form to the WebGL point cloud layer of
+[myIO](https://github.com/mortonanalytics/myIO) (GitHub main; the layer is
+newer than the CRAN release): an orbit and plan view coloured by rgb,
+class, height or intensity, with an optional TIN as a switchable mesh. It
+is an htmlwidget, so it shows in the viewer, knits, and saves as one HTML
+page. Points are packed at 6 bytes each plus a byte per attribute, so keep
+it to about a million returns (`max_points` thins by every k-th return).
+
+```r
+w <- points_view(p, mesh = points_tin(p), color = "class")
+htmlwidgets::saveWidget(w, "cloud.html")
+attr(w, "pointcore")$origin   # x, y shifted to local; add back for CRS coordinates
+```
+
+See `inst/scripts/view-demo.R` for a 3DEP window.
+
 Survey-scale clouds come from Entwine Point Tiles by window, and the
 links summarise to one row per face:
 
