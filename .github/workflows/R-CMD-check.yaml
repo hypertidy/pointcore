@@ -20,6 +20,26 @@ jobs:
         with:
           use-public-rspm: true
 
+      # hypertidy/pdal (Suggests) needs a current PDAL: Ubuntu packages none
+      # after 22.04, and 22.04's 2.3 is too old. Take PDAL from conda-forge,
+      # put its pdal-config on PATH and bake an rpath into packages built here
+      # so pdal.so finds libpdalcpp at load time.
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: pdal
+          create-args: pdal
+          condarc: |
+            channels:
+              - conda-forge
+          init-shell: none
+
+      - name: Use conda PDAL for building the pdal package
+        run: |
+          echo "$MAMBA_ROOT_PREFIX/envs/pdal/bin" >> "$GITHUB_PATH"
+          mkdir -p ~/.R
+          echo "LDFLAGS += -Wl,-rpath,$MAMBA_ROOT_PREFIX/envs/pdal/lib" >> ~/.R/Makevars
+          "$MAMBA_ROOT_PREFIX/envs/pdal/bin/pdal-config" --version
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
