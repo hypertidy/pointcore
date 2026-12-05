@@ -9,7 +9,7 @@ permissions: read-all
 
 jobs:
   R-CMD-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -20,7 +20,7 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Install PDAL (system library for the pdal package in Suggests)
+      - name: Install PDAL (system library for the pdal package in Suggests; ubuntu 26.04 has no PDAL package yet)
         run: sudo apt-get update && sudo apt-get install -y libpdal-dev pdal
 
       - uses: r-lib/actions/setup-r-dependencies@v2
