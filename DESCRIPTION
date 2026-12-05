@@ -12,18 +12,23 @@ Description: Prototype (working name). Reads LAS, LAZ and COPC files into the
 License: MIT + file LICENSE
 Encoding: UTF-8
 Imports:
+    grDevices,
     jsonlite,
     meshcore,
     rlas,
-    sf
+    sf,
+    stats
 Suggests:
     cdtr,
     pdal,
     geometry,
+    htmlwidgets,
+    myIO,
     testthat (>= 3.0.0)
 Remotes:
     hypertidy/meshcore,
     hypertidy/cdtr,
-    hypertidy/pdal
+    hypertidy/pdal,
+    mortonanalytics/myIO
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0
