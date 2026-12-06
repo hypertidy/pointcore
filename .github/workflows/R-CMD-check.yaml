@@ -7,25 +7,59 @@ name: R-CMD-check
 
 permissions: read-all
 
+# hypertidy/pdal (Suggests) needs a current PDAL. Ubuntu packages none after
+# 22.04, and 22.04's 2.3 is too old. conda-forge PDAL can't share a process
+# with packages built against the runner's GDAL (its libgdal then binds the
+# system libjpeg and fails to load), so R and every compiled dependency come
+# from one conda-forge environment.
+
 jobs:
   R-CMD-check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      PKG_SYSREQS: false
+      _R_CHECK_FORCE_SUGGESTS_: false
     steps:
       - uses: actions/checkout@v4
 
-      - uses: r-lib/actions/setup-r@v2
+      - uses: mamba-org/setup-micromamba@v2
         with:
-          use-public-rspm: true
+          environment-name: r
+          create-args: >-
+            r-base
+            r-pak
+            r-rcmdcheck
+            r-testthat
+            r-jsonlite
+            r-sf
+            r-wk
+            r-cpp11
+            r-rcpp
+            r-geometry
+            r-htmlwidgets
+            pdal
+            libgdal
+            compilers
+            make
+            pkg-config
+          condarc: |
+            channels:
+              - conda-forge
+          init-shell: bash
+          cache-environment: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: any::rcmdcheck
-          needs: check
+      - name: Install the remaining dependencies (GitHub remotes, rlas)
+        run: |
+          Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org")); pak::local_install_deps(dependencies = TRUE, upgrade = FALSE)'
 
-      - uses: r-lib/actions/check-r-package@v2
-        with:
-          upload-snapshots: true
-          build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+      - name: The pdal package loads together with sf and rlas
+        run: Rscript -e 'library(sf); library(rlas); library(pdal); cat("pdal loads\n")'
+
+      - name: R CMD check
+        run: |
+          Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual", build_args = "--no-manual", error_on = "warning", check_dir = "check")'
