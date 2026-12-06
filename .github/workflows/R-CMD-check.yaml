@@ -51,6 +51,8 @@ jobs:
           echo "$so"; readelf -d "$so" | grep -iE "rpath|runpath|needed" || true
           ldd "$so" | grep -iE "not found|pdal|gdal" || true
           Rscript -e 'library(pdal); cat("pdal loads\n")'
+          Rscript -e 'library(sf); r <- tryCatch({loadNamespace("pdal"); "ok"}, error = conditionMessage); cat("pdal after sf:", r, "\n")'
+          Rscript -e 'library(rlas); r <- tryCatch({loadNamespace("pdal"); "ok"}, error = conditionMessage); cat("pdal after rlas:", r, "\n")'
 
       - uses: r-lib/actions/check-r-package@v2
         with:
