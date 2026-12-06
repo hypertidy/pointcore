@@ -45,6 +45,13 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      - name: Check the pdal package loads
+        run: |
+          so=$(Rscript -e 'cat(system.file("libs", "pdal.so", package = "pdal"))')
+          echo "$so"; readelf -d "$so" | grep -iE "rpath|runpath|needed" || true
+          ldd "$so" | grep -iE "not found|pdal|gdal" || true
+          Rscript -e 'library(pdal); cat("pdal loads\n")'
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
